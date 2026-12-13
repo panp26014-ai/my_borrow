@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายการยืม (borrow)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: -apple-system, "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
+    background: #f4f6f8; color: #1f2933;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 12px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  button {
+    padding: 10px 16px; font-size: 1rem; border: 0; border-radius: 8px;
+    background: #2563eb; color: #fff; cursor: pointer;
+  }
+  button:disabled { opacity: .6; }
+  #count { color: #52606d; font-size: .95rem; }
+  #errorPanel {
+    display: none; margin-bottom: 12px; padding: 12px 14px;
+    background: #fdecea; border: 1px solid #f5a8a0; border-left: 6px solid #d93025;
+    border-radius: 8px; color: #7a1c14; white-space: pre-wrap; word-break: break-word;
+  }
+  #errorPanel strong { display: block; margin-bottom: 4px; }
+  .table-wrap {
+    width: 100%; max-width: 100%; overflow-x: auto;
+    background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    -webkit-overflow-scrolling: touch;
+  }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td {
+    padding: 10px 12px; text-align: left; border-bottom: 1px solid #e4e7eb;
+    overflow-wrap: anywhere; word-break: break-word; vertical-align: top;
+  }
+  th { background: #eef2f7; font-size: .9rem; position: sticky; top: 0; }
+  th:nth-child(1), td:nth-child(1) { width: 8%; }
+  th:nth-child(2), td:nth-child(2) { width: 24%; }
+  th:nth-child(3), td:nth-child(3) { width: 22%; }
+  th:nth-child(4), td:nth-child(4) { width: 16%; }
+  th:nth-child(5), td:nth-child(5) { width: 30%; }
+  tr:last-child td { border-bottom: 0; }
+  .empty, .loading { text-align: center; color: #7b8794; padding: 24px; }
+  @media (max-width: 700px) {
+    body { padding: 10px; }
+    th, td { padding: 8px; font-size: .9rem; }
+  }
+</style>
+</head>
+<body>
+  <h1>รายการยืมทั้งหมด</h1>
+  <div class="toolbar">
+    <button id="reloadBtn" type="button">โหลดใหม่</button>
+    <span id="count"></span>
+  </div>
+
+  <div id="errorPanel" role="alert" aria-live="assertive"></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>id</th>
+          <th>item</th>
+          <th>borrower</th>
+          <th>status</th>
+          <th>created_at</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr><td colspan="5" class="loading">กำลังโหลด...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+<script>
+  const SUPABASE_URL = "https://losjgicmjrgaigpjwgdp.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_-zicuY9cDecCU40Byrwu4g_RVZF87iZ";
+  const ENDPOINT = SUPABASE_URL + "/rest/v1/borrow?select=id,item,borrower,status,created_at&order=created_at.desc";
+
+  const tbody = document.getElementById("tbody");
+  const errorPanel = document.getElementById("errorPanel");
+  const countEl = document.getElementById("count");
+  const reloadBtn = document.getElementById("reloadBtn");
+
+  function showError(title, detail) {
+    errorPanel.style.display = "block";
+    errorPanel.innerHTML = "";
+    const s = document.createElement("strong");
+    s.textContent = title;
+    errorPanel.appendChild(s);
+    errorPanel.appendChild(document.createTextNode(detail || ""));
+  }
+
+  function clearError() {
+    errorPanel.style.display = "none";
+    errorPanel.textContent = "";
+  }
+
+  function setMessageRow(text, cls) {
+    tbody.innerHTML = "";
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.className = cls;
+    td.textContent = text;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  function formatDate(v) {
+    if (!v) return "";
+    const d = new Date(v);
+    return isNaN(d) ? String(v) : d.toLocaleString("th-TH");
+  }
+
+  function render(rows) {
+    tbody.innerHTML = "";
+    countEl.textContent = "ทั้งหมด " + rows.length + " รายการ";
+    if (!rows.length) { setMessageRow("ไม่มีข้อมูล", "empty"); return; }
+    const frag = document.createDocumentFragment();
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      [r.id, r.item, r.borrower, r.status, formatDate(r.created_at)].forEach(v => {
+        const td = document.createElement("td");
+        td.textContent = v == null ? "" : v;
+        tr.appendChild(td);
+      });
+      frag.appendChild(tr);
+    });
+    tbody.appendChild(frag);
+  }
+
+  async function load() {
+    clearError();
+    reloadBtn.disabled = true;
+    countEl.textContent = "";
+    setMessageRow("กำลังโหลด...", "loading");
+    try {
+      const res = await fetch(ENDPOINT, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          Accept: "application/json"
+        }
+      });
+      const text = await res.text();
+      let data;
+      try { data = text ? JSON.parse(text) : []; } catch (e) { data = null; }
+
+      if (!res.ok) {
+        const msg = data && (data.message || data.error || data.hint)
+          ? [data.message, data.details, data.hint, data.code].filter(Boolean).join("\n")
+          : text;
+        throw new Error("HTTP " + res.status + " " + res.statusText + "\n" + msg);
+      }
+      if (!Array.isArray(data)) throw new Error("รูปแบบข้อมูลที่ได้รับไม่ถูกต้อง");
+      render(data);
+      if (data.length === 0) {
+        showError("ไม่พบข้อมูล", "ตารางว่าง หรือ Row Level Security (RLS) ยังไม่มี policy ให้ role anon อ่านข้อมูลได้");
+      }
+    } catch (err) {
+      setMessageRow("โหลดข้อมูลไม่สำเร็จ", "empty");
+      showError("เกิดข้อผิดพลาด", err.message || String(err));
+    } finally {
+      reloadBtn.disabled = false;
+    }
+  }
+
+  window.addEventListener("error", e => showError("JavaScript error", e.message));
+  window.addEventListener("unhandledrejection", e => showError("Unhandled promise rejection", String(e.reason)));
+  reloadBtn.addEventListener("click", load);
+  load();
+</script>
+</body>
+</html>
