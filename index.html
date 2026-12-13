@@ -12,28 +12,36 @@
     background: radial-gradient(circle at 15% 10%, #7c3aed 0, transparent 45%),
                 radial-gradient(circle at 85% 90%, #c026d3 0, transparent 45%),
                 linear-gradient(135deg, #2e1065, #4c1d95 55%, #581c87);
+    background-size: 100% 100%, 100% 100%, 200% 200%; /* [แก้] เพื่อทำแอนิเมชันพื้นหลัง */
     background-attachment: fixed;
+    animation: bgShift 18s ease-in-out infinite alternate; /* [เพิ่มใหม่] */
     color: #2e1065;
   }
+  @keyframes bgShift { from { background-position: 0 0, 0 0, 0% 0%; } to { background-position: 0 0, 0 0, 100% 100%; } }
   .container { max-width: 1100px; margin: 0 auto; }
   h1 {
-    font-size: 1.9rem; margin: 0 0 4px; color: #fff;
-    text-shadow: 0 2px 12px rgba(0,0,0,.35); letter-spacing: .3px;
+    font-size: 2rem; margin: 0 0 4px; letter-spacing: .3px;
+    background: linear-gradient(90deg, #fff, #f5d0fe, #c4b5fd, #fff); background-size: 200% auto;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 6s linear infinite; /* [แก้] หัวข้อไล่สีเคลื่อนไหว */
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,.35));
   }
+  @keyframes shine { to { background-position: 200% center; } }
   .subtitle { color: #e9d5ff; margin: 0 0 18px; font-size: 1rem; }
   .card {
-    background: rgba(255,255,255,.96); border-radius: 18px; padding: 18px;
-    box-shadow: 0 10px 30px rgba(46,16,101,.45); margin-bottom: 16px;
+    background: rgba(255,255,255,.96); border-radius: 20px; padding: 20px;
+    box-shadow: 0 12px 34px rgba(46,16,101,.5), inset 0 1px 0 #fff; margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,.6);
   }
   .card h2 { margin: 0 0 12px; font-size: 1.15rem; color: #5b21b6; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: start; }
   .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 1rem; color: #4c1d95; }
-  .field input {
+  .field input, .field select {
     width: 100%; padding: 12px 14px; font-size: 1.05rem; border: 2px solid #ddd6fe;
     border-radius: 12px; background: #faf5ff; color: #2e1065; outline: none;
-    transition: border-color .15s, box-shadow .15s;
+    transition: border-color .15s, box-shadow .15s; font-family: inherit;
   }
-  .field input:focus { border-color: #8b5cf6; box-shadow: 0 0 0 4px rgba(139,92,246,.25); background: #fff; }
+  .field input:focus, .field select:focus { border-color: #8b5cf6; box-shadow: 0 0 0 4px rgba(139,92,246,.25); background: #fff; }
   .field.invalid input { border-color: #dc2626; background: #fef2f2; }
   .field-error { color: #b91c1c; font-size: .9rem; margin-top: 6px; min-height: 1.2em; font-weight: 600; }
   .submit-wrap { padding-top: 30px; }
@@ -41,7 +49,7 @@
   button {
     padding: 12px 20px; font-size: 1.05rem; font-weight: 600; border: 0; border-radius: 12px;
     background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; cursor: pointer;
-    box-shadow: 0 4px 12px rgba(124,58,237,.4); transition: transform .1s, box-shadow .15s;
+    box-shadow: 0 4px 12px rgba(124,58,237,.4); transition: transform .1s, box-shadow .15s; font-family: inherit;
   }
   button:active { transform: scale(.97); }
   button:disabled { opacity: .6; }
@@ -50,7 +58,7 @@
     padding: 8px 14px; font-size: .95rem; background: linear-gradient(135deg, #059669, #10b981);
     box-shadow: 0 3px 8px rgba(5,150,105,.35);
   }
-  #count { color: #6d28d9; font-weight: 600; font-size: 1rem; }
+  #count, #searchCount { color: #ede9fe; font-weight: 700; font-size: 1.02rem; }
   #errorPanel {
     display: none; margin-bottom: 16px; padding: 14px 16px;
     background: #fdecea; border: 1px solid #f5a8a0; border-left: 6px solid #d93025;
@@ -63,7 +71,7 @@
   }
   .table-wrap {
     width: 100%; max-width: 100%; overflow-x: auto;
-    background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(46,16,101,.45);
+    background: #fff; border-radius: 18px; box-shadow: 0 12px 34px rgba(46,16,101,.5);
     -webkit-overflow-scrolling: touch;
   }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -75,6 +83,8 @@
     background: linear-gradient(135deg, #6d28d9, #9333ea); color: #fff;
     font-size: .95rem; position: sticky; top: 0; letter-spacing: .3px;
   }
+  tbody tr { animation: rowIn .35s ease both; transition: background .15s, transform .15s; }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   tbody tr:nth-child(even) { background: #faf5ff; }
   tbody tr:hover { background: #f3e8ff; }
   th:nth-child(1), td:nth-child(1) { width: 7%; }
@@ -83,6 +93,11 @@
   th:nth-child(4), td:nth-child(4) { width: 14%; }
   th:nth-child(5), td:nth-child(5) { width: 22%; }
   th:nth-child(6), td:nth-child(6) { width: 18%; }
+  #searchTable th:nth-child(1), #searchTable td:nth-child(1) { width: 8%; }
+  #searchTable th:nth-child(2), #searchTable td:nth-child(2) { width: 26%; }
+  #searchTable th:nth-child(3), #searchTable td:nth-child(3) { width: 22%; }
+  #searchTable th:nth-child(4), #searchTable td:nth-child(4) { width: 16%; }
+  #searchTable th:nth-child(5), #searchTable td:nth-child(5) { width: 28%; }
   tr:last-child td { border-bottom: 0; }
   .empty, .loading { text-align: center; color: #7b8794; padding: 28px; }
   .badge {
@@ -98,25 +113,71 @@
   .modal-bg.show { display: flex; }
   .modal {
     background: #fff; border-radius: 20px; padding: 24px; max-width: 420px; width: 100%;
-    box-shadow: 0 20px 50px rgba(0,0,0,.5); text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5); text-align: center; animation: pop .2s ease;
   }
+  @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
   .modal h3 { margin: 0 0 8px; color: #5b21b6; font-size: 1.3rem; }
   .modal p { margin: 0 0 18px; color: #4c1d95; font-size: 1.05rem; overflow-wrap: anywhere; }
   .modal .actions { display: flex; gap: 10px; justify-content: center; }
+
+  /* ===== [เพิ่มใหม่] แท็บ ===== */
+  .tabs {
+    display: inline-flex; gap: 6px; padding: 6px; margin-bottom: 16px;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+    border-radius: 999px; backdrop-filter: blur(8px);
+  }
+  .tabs button.tab {
+    background: transparent; color: #ede9fe; box-shadow: none; border-radius: 999px;
+    padding: 10px 22px; font-size: 1.02rem;
+  }
+  .tabs button.tab.active {
+    background: #fff; color: #6d28d9; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: rowIn .3s ease both; }
+
+  /* ===== [เพิ่มใหม่] ค้นหา ===== */
+  .search-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: end; }
+  .search-grid .field label { font-size: .95rem; }
+  .search-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+  .hint { color: #7c6aa8; font-size: .9rem; }
+  .query-box {
+    margin-top: 14px; padding: 12px 14px; background: #1e1b4b; color: #ddd6fe; border-radius: 12px;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem;
+    overflow-wrap: anywhere; word-break: break-all; white-space: pre-wrap; border-left: 5px solid #a855f7;
+  }
+  .query-box .q-label { display: block; color: #c4b5fd; font-family: inherit; font-weight: 700; margin-bottom: 4px; }
+  mark { background: linear-gradient(120deg, #fde68a, #fbcfe8); color: #4c1d95; padding: 0 3px; border-radius: 4px; font-weight: 700; }
+  .no-result { text-align: center; padding: 36px 16px; color: #6d28d9; font-weight: 700; font-size: 1.1rem; }
+  .no-result span { display: block; font-size: 2.2rem; margin-bottom: 6px; }
+
+  @media (max-width: 1000px) { .search-grid { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 800px) {
     .form-grid { grid-template-columns: 1fr; }
     .submit-wrap { padding-top: 0; }
     body { padding: 10px; }
     th, td { padding: 8px; font-size: .9rem; }
   }
+  @media (max-width: 520px) { .search-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
  <div class="container">
   <h1>📦 รายการยืมทั้งหมด</h1>
-  <p class="subtitle">บันทึกการยืม ติดตามสถานะ และยืนยันการคืนได้ในหน้าเดียว</p>
+  <p class="subtitle">บันทึกการยืม ติดตามสถานะ ค้นหา และยืนยันการคืนได้ในหน้าเดียว</p>
 
-  <!-- [เพิ่มใหม่] ฟอร์มเพิ่มรายการยืม -->
+  <!-- [เพิ่มใหม่] แถบแท็บ -->
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab active" id="tabListBtn" role="tab">📋 รายการ</button>
+    <button type="button" class="tab" id="tabSearchBtn" role="tab">🔍 ค้นหา</button>
+  </div>
+
+  <div id="errorPanel" role="alert" aria-live="assertive"></div>
+  <div id="successPanel" role="status"></div>
+
+  <!-- ===== แท็บที่ 1: ของเดิมทั้งหมด (ย้ายเข้ามาอยู่ใน panel) ===== -->
+  <div class="tab-panel active" id="panelList">
+
   <form id="borrowForm" class="card" novalidate>
     <h2>➕ เพิ่มรายการยืมใหม่</h2>
     <div class="form-grid">
@@ -141,9 +202,6 @@
     <span id="count"></span>
   </div>
 
-  <div id="errorPanel" role="alert" aria-live="assertive"></div>
-  <div id="successPanel" role="status"></div>
-
   <div class="table-wrap">
     <table>
       <thead>
@@ -161,9 +219,67 @@
       </tbody>
     </table>
   </div>
+  </div>
+
+  <!-- ===== [เพิ่มใหม่] แท็บที่ 2: ค้นหา ===== -->
+  <div class="tab-panel" id="panelSearch">
+    <div class="card">
+      <h2>🔍 ค้นหารายการยืม</h2>
+      <div class="search-grid">
+        <div class="field">
+          <label for="sItem">ของที่ยืม (item)</label>
+          <input id="sItem" type="text" autocomplete="off" placeholder="พิมพ์ค้นหา...">
+        </div>
+        <div class="field">
+          <label for="sBorrower">ผู้ยืม (borrower)</label>
+          <input id="sBorrower" type="text" autocomplete="off" placeholder="พิมพ์ค้นหา...">
+        </div>
+        <div class="field">
+          <label for="sFrom">ยืมตั้งแต่วันที่</label>
+          <input id="sFrom" type="date">
+        </div>
+        <div class="field">
+          <label for="sTo">ถึงวันที่</label>
+          <input id="sTo" type="date">
+        </div>
+        <div class="field">
+          <label for="sStatus">สถานะ</label>
+          <select id="sStatus">
+            <option value="">ทั้งหมด</option>
+            <option value="ยืมอยู่">⏳ ยืมอยู่</option>
+            <option value="คืนแล้ว">✅ คืนแล้ว</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-error" id="dateError"></div>
+      <div class="search-actions">
+        <span class="hint">ช่องที่เว้นว่างจะถูกข้าม · ระบบค้นอัตโนมัติหลังหยุดพิมพ์ 0.3 วินาที</span>
+        <button type="button" class="ghost" id="clearSearchBtn">ล้างการค้นหา</button>
+      </div>
+      <div class="query-box"><span class="q-label">คำสั่งที่ส่งไปฐานข้อมูล</span><span id="queryText">-</span></div>
+    </div>
+
+    <div class="toolbar"><span id="searchCount"></span></div>
+
+    <div class="table-wrap">
+      <table id="searchTable">
+        <thead>
+          <tr>
+            <th>id</th>
+            <th>item</th>
+            <th>borrower</th>
+            <th>status</th>
+            <th>created_at</th>
+          </tr>
+        </thead>
+        <tbody id="searchBody">
+          <tr><td colspan="5" class="loading">กำลังโหลด...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
  </div>
 
- <!-- [เพิ่มใหม่] หน้าต่างยืนยันการคืน -->
  <div class="modal-bg" id="confirmModal">
   <div class="modal" role="dialog" aria-modal="true">
     <h3>ยืนยันการคืน</h3>
@@ -179,9 +295,9 @@
   const SUPABASE_URL = "https://losjgicmjrgaigpjwgdp.supabase.co";
   const SUPABASE_KEY = "sb_publishable_-zicuY9cDecCU40Byrwu4g_RVZF87iZ";
   const ENDPOINT = SUPABASE_URL + "/rest/v1/borrow?select=id,item,borrower,status,created_at&order=created_at.desc";
-  const TABLE_URL = SUPABASE_URL + "/rest/v1/borrow"; // [เพิ่มใหม่]
-  const STATUS_BORROWED = "ยืมอยู่";  // [เพิ่มใหม่]
-  const STATUS_RETURNED = "คืนแล้ว";  // [เพิ่มใหม่]
+  const TABLE_URL = SUPABASE_URL + "/rest/v1/borrow";
+  const STATUS_BORROWED = "ยืมอยู่";
+  const STATUS_RETURNED = "คืนแล้ว";
 
   const tbody = document.getElementById("tbody");
   const errorPanel = document.getElementById("errorPanel");
@@ -206,7 +322,7 @@
     tbody.innerHTML = "";
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 6; // แก้จาก 5 เป็น 6 เพราะเพิ่มคอลัมน์
+    td.colSpan = 6;
     td.className = cls;
     td.textContent = text;
     tr.appendChild(td);
@@ -219,7 +335,6 @@
     return isNaN(d) ? String(v) : d.toLocaleString("th-TH");
   }
 
-  // [เพิ่มใหม่] แปลง error จาก Supabase เป็นข้อความ
   function buildErrorMessage(res, text) {
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) {}
@@ -249,7 +364,6 @@
         else td.textContent = v == null ? "" : v;
         tr.appendChild(td);
       });
-      // [เพิ่มใหม่] คอลัมน์ปุ่มคืน
       const act = document.createElement("td");
       if (r.status !== STATUS_RETURNED) {
         const b = document.createElement("button");
@@ -303,7 +417,6 @@
     }
   }
 
-  // ---------- [เพิ่มใหม่] ข้อความสำเร็จ ----------
   const successPanel = document.getElementById("successPanel");
   let successTimer;
   function showSuccess(msg) {
@@ -313,7 +426,6 @@
     successTimer = setTimeout(() => { successPanel.style.display = "none"; }, 3500);
   }
 
-  // ---------- [เพิ่มใหม่] ฟอร์มเพิ่มรายการ ----------
   const form = document.getElementById("borrowForm");
   const itemInput = document.getElementById("itemInput");
   const borrowerInput = document.getElementById("borrowerInput");
@@ -364,7 +476,6 @@
     }
   });
 
-  // ---------- [เพิ่มใหม่] ยืนยันการคืน ----------
   const modal = document.getElementById("confirmModal");
   const confirmText = document.getElementById("confirmText");
   const okReturn = document.getElementById("okReturn");
@@ -413,6 +524,174 @@
     } finally {
       okReturn.disabled = false;
     }
+  });
+
+  // ================= [เพิ่มใหม่] แท็บ =================
+  const tabListBtn = document.getElementById("tabListBtn");
+  const tabSearchBtn = document.getElementById("tabSearchBtn");
+  const panelList = document.getElementById("panelList");
+  const panelSearch = document.getElementById("panelSearch");
+  let searchOpened = false;
+
+  function switchTab(which) {
+    const isSearch = which === "search";
+    tabListBtn.classList.toggle("active", !isSearch);
+    tabSearchBtn.classList.toggle("active", isSearch);
+    panelList.classList.toggle("active", !isSearch);
+    panelSearch.classList.toggle("active", isSearch);
+    clearError();
+    if (isSearch) { searchOpened = true; runSearch(); }
+    else if (searchOpened) { load(); }
+  }
+  tabListBtn.addEventListener("click", () => switchTab("list"));
+  tabSearchBtn.addEventListener("click", () => switchTab("search"));
+
+  // ================= [เพิ่มใหม่] ค้นหา =================
+  const sItem = document.getElementById("sItem");
+  const sBorrower = document.getElementById("sBorrower");
+  const sFrom = document.getElementById("sFrom");
+  const sTo = document.getElementById("sTo");
+  const sStatus = document.getElementById("sStatus");
+  const dateError = document.getElementById("dateError");
+  const queryText = document.getElementById("queryText");
+  const searchBody = document.getElementById("searchBody");
+  const searchCount = document.getElementById("searchCount");
+  let searchTimer = null;
+  let searchSeq = 0;
+
+  // ป้องกันตัวอักษรพิเศษของ ilike: ตัด * และ escape % _ \
+  function likeValue(s) {
+    return "*" + s.replace(/\*/g, "").replace(/[\\%_]/g, c => "\\" + c) + "*";
+  }
+
+  function dayStartISO(dateStr, addDays) {
+    const p = dateStr.split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2] + (addDays || 0), 0, 0, 0).toISOString();
+  }
+
+  function buildSearchParams() {
+    const p = new URLSearchParams();
+    p.set("select", "id,item,borrower,status,created_at");
+    const item = sItem.value.trim();
+    const borrower = sBorrower.value.trim();
+    if (item) p.set("item", "ilike." + likeValue(item));
+    if (borrower) p.set("borrower", "ilike." + likeValue(borrower));
+    if (sFrom.value) p.append("created_at", "gte." + dayStartISO(sFrom.value, 0));
+    if (sTo.value) p.append("created_at", "lt." + dayStartISO(sTo.value, 1));
+    if (sStatus.value) p.set("status", "eq." + sStatus.value);
+    p.set("order", "created_at.desc");
+    return p;
+  }
+
+  function highlightInto(td, text, kw) {
+    td.textContent = "";
+    text = text == null ? "" : String(text);
+    if (!kw) { td.textContent = text; return; }
+    const lower = text.toLowerCase(), k = kw.toLowerCase();
+    let i = 0;
+    while (true) {
+      const j = lower.indexOf(k, i);
+      if (j < 0) break;
+      if (j > i) td.appendChild(document.createTextNode(text.slice(i, j)));
+      const m = document.createElement("mark");
+      m.textContent = text.slice(j, j + k.length);
+      td.appendChild(m);
+      i = j + k.length;
+    }
+    if (i < text.length) td.appendChild(document.createTextNode(text.slice(i)));
+  }
+
+  function setSearchMessage(html, cls) {
+    searchBody.innerHTML = "";
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.className = cls;
+    if (html && html.nodeType) td.appendChild(html); else td.textContent = html;
+    tr.appendChild(td);
+    searchBody.appendChild(tr);
+  }
+
+  function renderSearch(rows, kwItem, kwBorrower) {
+    searchBody.innerHTML = "";
+    if (!rows.length) {
+      const box = document.createElement("div");
+      box.className = "no-result";
+      const ic = document.createElement("span");
+      ic.textContent = "🔎";
+      box.appendChild(ic);
+      box.appendChild(document.createTextNode("ไม่พบรายการที่ตรงกับเงื่อนไขที่ค้นหา"));
+      setSearchMessage(box, "");
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      const tdId = document.createElement("td"); tdId.textContent = r.id == null ? "" : r.id;
+      const tdItem = document.createElement("td"); highlightInto(tdItem, r.item, kwItem);
+      const tdBor = document.createElement("td"); highlightInto(tdBor, r.borrower, kwBorrower);
+      const tdSt = document.createElement("td"); tdSt.appendChild(makeBadge(r.status));
+      const tdDt = document.createElement("td"); tdDt.textContent = formatDate(r.created_at);
+      [tdId, tdItem, tdBor, tdSt, tdDt].forEach(td => tr.appendChild(td));
+      frag.appendChild(tr);
+    });
+    searchBody.appendChild(frag);
+  }
+
+  async function runSearch() {
+    clearTimeout(searchTimer);
+    dateError.textContent = "";
+    if (sFrom.value && sTo.value && sFrom.value > sTo.value) {
+      dateError.textContent = "วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุด";
+      searchCount.textContent = "";
+      setSearchMessage("กรุณาแก้ช่วงวันที่", "empty");
+      return;
+    }
+    const params = buildSearchParams();
+    const qs = params.toString();
+    let shown = qs;
+    try { shown = decodeURIComponent(qs.replace(/\+/g, "%20")); } catch (e) {}
+    queryText.textContent = "GET /rest/v1/borrow?" + shown.split("&").join("\n    &");
+
+    const mySeq = ++searchSeq;
+    clearError();
+    searchCount.textContent = "กำลังค้นหา...";
+    setSearchMessage("กำลังค้นหา...", "loading");
+    try {
+      const res = await fetch(TABLE_URL + "?" + qs, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          Accept: "application/json"
+        }
+      });
+      const text = await res.text();
+      if (mySeq !== searchSeq) return; // ผลเก่า ข้ามไป
+      if (!res.ok) throw new Error(buildErrorMessage(res, text));
+      let data;
+      try { data = text ? JSON.parse(text) : []; } catch (e) { data = null; }
+      if (!Array.isArray(data)) throw new Error("รูปแบบข้อมูลที่ได้รับไม่ถูกต้อง");
+      searchCount.textContent = data.length ? "พบ " + data.length + " รายการ" : "พบ 0 รายการ";
+      renderSearch(data, sItem.value.trim().replace(/\*/g, ""), sBorrower.value.trim().replace(/\*/g, ""));
+    } catch (err) {
+      if (mySeq !== searchSeq) return;
+      searchCount.textContent = "";
+      setSearchMessage("ค้นหาไม่สำเร็จ", "empty");
+      showError("ค้นหาไม่สำเร็จ", err.message || String(err));
+    }
+  }
+
+  function scheduleSearch() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 300);
+  }
+  [sItem, sBorrower, sFrom, sTo, sStatus].forEach(el => {
+    el.addEventListener("input", scheduleSearch);
+    el.addEventListener("change", scheduleSearch);
+  });
+  document.getElementById("clearSearchBtn").addEventListener("click", () => {
+    sItem.value = ""; sBorrower.value = ""; sFrom.value = ""; sTo.value = ""; sStatus.value = "";
+    runSearch();
   });
 
   window.addEventListener("error", e => showError("JavaScript error", e.message));
