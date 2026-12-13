@@ -9,37 +9,36 @@
   body {
     margin: 0; padding: 16px;
     font-family: -apple-system, "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
-    background: linear-gradient(160deg, #eef2ff 0%, #f4f6f8 45%, #e8f5f1 100%);
-    min-height: 100vh; color: #1f2933;
+    font-size: 17px; line-height: 1.6;
+    background: #f5f1fb; color: #1f1633;
   }
-  h1 { font-size: 1.5rem; margin: 0 0 14px; color: #1e3a8a; }
+  h1 { font-size: 1.5rem; margin: 0 0 12px; color: #4c1d95; }
   .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
   button {
     padding: 10px 16px; font-size: 1rem; border: 0; border-radius: 8px;
-    background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; cursor: pointer;
-    box-shadow: 0 2px 6px rgba(37,99,235,.3);
+    background: #7c3aed; color: #fff; cursor: pointer;
   }
+  button:hover { background: #6d28d9; }
   button:disabled { opacity: .6; }
-  #count { color: #52606d; font-size: .95rem; }
+  #count { color: #4b3f66; font-size: 1rem; }
 
   /* ฟอร์มเพิ่มรายการ (ใหม่) */
   .form-card {
-    background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px;
-    box-shadow: 0 2px 8px rgba(30,58,138,.12); border-top: 4px solid #4f46e5;
+    background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(76,29,149,.18); border-top: 4px solid #7c3aed;
   }
-  .form-card h2 { font-size: 1.1rem; margin: 0 0 12px; color: #312e81; }
+  .form-card h2 { font-size: 1.15rem; margin: 0 0 12px; color: #4c1d95; }
   .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
-  .field { flex: 1 1 200px; min-width: 0; }
-  .field label { display: block; font-size: .9rem; margin-bottom: 4px; color: #3e4c59; }
+  .field { flex: 1 1 220px; min-width: 0; }
+  .field label { display: block; font-weight: 600; margin-bottom: 4px; }
   .field input {
     width: 100%; padding: 10px 12px; font-size: 1rem;
-    border: 1px solid #cbd2d9; border-radius: 8px; background: #fafbfc;
+    border: 2px solid #c4b5fd; border-radius: 8px; background: #fff; color: #1f1633;
   }
-  .field input:focus { outline: 2px solid #a5b4fc; border-color: #4f46e5; background: #fff; }
-  .field input.invalid { border-color: #d93025; background: #fff7f6; }
-  .field-error { color: #d93025; font-size: .85rem; margin-top: 4px; min-height: 1.1em; }
-  .submit-wrap { padding-top: 22px; }
-  #saveBtn { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 2px 6px rgba(5,150,105,.3); }
+  .field input:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,.25); }
+  .field.invalid input { border-color: #d93025; }
+  .field-error { min-height: 1.4em; margin-top: 4px; color: #b3261e; font-size: .9rem; }
+  .form-actions { align-self: flex-start; margin-top: 28px; }
 
   #errorPanel {
     display: none; margin-bottom: 12px; padding: 12px 14px;
@@ -49,29 +48,28 @@
   #errorPanel strong { display: block; margin-bottom: 4px; }
   .table-wrap {
     width: 100%; max-width: 100%; overflow-x: auto;
-    background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(30,58,138,.12);
+    background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(76,29,149,.18);
     -webkit-overflow-scrolling: touch;
   }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th, td {
-    padding: 10px 12px; text-align: left; border-bottom: 1px solid #e4e7eb;
+    padding: 12px; text-align: left; border-bottom: 1px solid #e9e1f8;
     overflow-wrap: anywhere; word-break: break-word; vertical-align: top;
   }
-  th { background: #e0e7ff; color: #312e81; font-size: .9rem; position: sticky; top: 0; }
-  tbody tr:nth-child(even) { background: #f8faff; }
-  tbody tr:hover { background: #eef2ff; }
+  th { background: #ede9fe; color: #4c1d95; font-size: 1rem; position: sticky; top: 0; }
+  tbody tr:nth-child(even) td { background: #faf8ff; }
   th:nth-child(1), td:nth-child(1) { width: 8%; }
   th:nth-child(2), td:nth-child(2) { width: 24%; }
   th:nth-child(3), td:nth-child(3) { width: 22%; }
   th:nth-child(4), td:nth-child(4) { width: 16%; }
   th:nth-child(5), td:nth-child(5) { width: 30%; }
   tr:last-child td { border-bottom: 0; }
-  .empty, .loading { text-align: center; color: #7b8794; padding: 24px; }
+  .empty, .loading { text-align: center; color: #6b5f85; padding: 24px; }
   @media (max-width: 700px) {
     body { padding: 10px; }
-    th, td { padding: 8px; font-size: .9rem; }
-    .submit-wrap { padding-top: 0; width: 100%; }
-    #saveBtn { width: 100%; }
+    th, td { padding: 8px; font-size: .95rem; }
+    .form-actions { margin-top: 0; width: 100%; }
+    .form-actions button { width: 100%; }
   }
 </style>
 </head>
@@ -79,20 +77,20 @@
   <h1>รายการยืมทั้งหมด</h1>
 
   <!-- ฟอร์มเพิ่มรายการ (ใหม่) -->
-  <form id="borrowForm" class="form-card" novalidate>
+  <form id="addForm" class="form-card" novalidate>
     <h2>เพิ่มรายการยืม</h2>
     <div class="form-row">
-      <div class="field">
+      <div class="field" id="itemField">
         <label for="itemInput">ของที่ยืม (item)</label>
         <input id="itemInput" type="text" autocomplete="off">
         <div class="field-error" id="itemError"></div>
       </div>
-      <div class="field">
+      <div class="field" id="borrowerField">
         <label for="borrowerInput">ผู้ยืม (borrower)</label>
         <input id="borrowerInput" type="text" autocomplete="off">
         <div class="field-error" id="borrowerError"></div>
       </div>
-      <div class="submit-wrap">
+      <div class="form-actions">
         <button id="saveBtn" type="submit">บันทึก</button>
       </div>
     </div>
@@ -216,41 +214,36 @@
     }
   }
 
-  // ===== ส่วนฟอร์มเพิ่มรายการ (ใหม่) =====
-  const form = document.getElementById("borrowForm");
+  /* ===== ส่วนเพิ่มใหม่: ฟอร์มบันทึกรายการ ===== */
+  const addForm = document.getElementById("addForm");
+  const saveBtn = document.getElementById("saveBtn");
   const itemInput = document.getElementById("itemInput");
   const borrowerInput = document.getElementById("borrowerInput");
-  const itemError = document.getElementById("itemError");
-  const borrowerError = document.getElementById("borrowerError");
-  const saveBtn = document.getElementById("saveBtn");
+  const INSERT_URL = SUPABASE_URL + "/rest/v1/borrow";
 
-  function setFieldError(input, el, msg) {
-    el.textContent = msg;
-    input.classList.toggle("invalid", !!msg);
+  function setFieldError(fieldId, errorId, msg) {
+    document.getElementById(fieldId).classList.toggle("invalid", !!msg);
+    document.getElementById(errorId).textContent = msg || "";
   }
 
   function validateForm() {
-    const item = itemInput.value.trim();
-    const borrower = borrowerInput.value.trim();
-    setFieldError(itemInput, itemError, item ? "" : "กรุณากรอกของที่ยืม");
-    setFieldError(borrowerInput, borrowerError, borrower ? "" : "กรุณากรอกชื่อผู้ยืม");
-    return item && borrower ? { item, borrower } : null;
+    const itemOk = itemInput.value.trim() !== "";
+    const borrowerOk = borrowerInput.value.trim() !== "";
+    setFieldError("itemField", "itemError", itemOk ? "" : "กรุณากรอกของที่ยืม");
+    setFieldError("borrowerField", "borrowerError", borrowerOk ? "" : "กรุณากรอกชื่อผู้ยืม");
+    return itemOk && borrowerOk;
   }
 
-  itemInput.addEventListener("input", () => setFieldError(itemInput, itemError, ""));
-  borrowerInput.addEventListener("input", () => setFieldError(borrowerInput, borrowerError, ""));
+  itemInput.addEventListener("input", () => { if (itemInput.value.trim()) setFieldError("itemField", "itemError", ""); });
+  borrowerInput.addEventListener("input", () => { if (borrowerInput.value.trim()) setFieldError("borrowerField", "borrowerError", ""); });
 
-  form.addEventListener("submit", async (e) => {
+  addForm.addEventListener("submit", async e => {
     e.preventDefault();
-    const values = validateForm();
-    if (!values) return;
-
+    if (!validateForm()) return;
     clearError();
     saveBtn.disabled = true;
-    const oldLabel = saveBtn.textContent;
-    saveBtn.textContent = "กำลังบันทึก...";
     try {
-      const res = await fetch(SUPABASE_URL + "/rest/v1/borrow", {
+      const res = await fetch(INSERT_URL, {
         method: "POST",
         headers: {
           apikey: SUPABASE_KEY,
@@ -258,27 +251,29 @@
           "Content-Type": "application/json",
           Prefer: "return=minimal"
         },
-        body: JSON.stringify({ item: values.item, borrower: values.borrower, status: "ยืมอยู่" })
+        body: JSON.stringify({
+          item: itemInput.value.trim(),
+          borrower: borrowerInput.value.trim(),
+          status: "ยืมอยู่"
+        })
       });
       if (!res.ok) {
         const text = await res.text();
-        let data = null;
-        try { data = JSON.parse(text); } catch (_) {}
-        const msg = data && data.message
-          ? [data.message, data.details, data.hint, data.code].filter(Boolean).join("\n")
-          : text;
+        let d = null;
+        try { d = JSON.parse(text); } catch (_) {}
+        const msg = d ? [d.message, d.details, d.hint, d.code].filter(Boolean).join("\n") : text;
         throw new Error("บันทึกไม่สำเร็จ: HTTP " + res.status + " " + res.statusText + "\n" + msg);
       }
-      form.reset();
+      addForm.reset();
+      setFieldError("itemField", "itemError", "");
+      setFieldError("borrowerField", "borrowerError", "");
       await load();
     } catch (err) {
       showError("เกิดข้อผิดพลาด", err.message || String(err));
     } finally {
       saveBtn.disabled = false;
-      saveBtn.textContent = oldLabel;
     }
   });
-  // ===== จบส่วนฟอร์ม =====
 
   window.addEventListener("error", e => showError("JavaScript error", e.message));
   window.addEventListener("unhandledrejection", e => showError("Unhandled promise rejection", String(e.reason)));
