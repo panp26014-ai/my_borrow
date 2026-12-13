@@ -2,169 +2,198 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>รายการยืม (borrow)</title>
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --ease: cubic-bezier(.32,.72,0,1);
+    --p1: #7c3aed; --p2: #a855f7; --p3: #c084fc; --ink: #2e1065;
+  }
+  html, body { width: 100%; margin: 0; }
   body {
-    margin: 0; padding: 16px; min-height: 100vh;
-    font-family: -apple-system, "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
-    background: radial-gradient(circle at 15% 0%, #7c3aed 0, transparent 45%),
-                radial-gradient(circle at 90% 10%, #c026d3 0, transparent 40%),
-                linear-gradient(160deg, #1e1042, #3b0f6b 60%, #2a0a52);
-    background-attachment: fixed;
-    color: #2b1b4a;
+    min-height: 100vh; padding: 0 0 env(safe-area-inset-bottom);
+    font-family: -apple-system, "SF Pro Text", "Sarabun", "Noto Sans Thai", system-ui, sans-serif;
+    color: #1f1535;
+    background: linear-gradient(135deg, #4c1d95, #7c3aed 40%, #c026d3 80%, #6d28d9);
+    background-size: 300% 300%;
+    animation: bgmove 18s ease infinite;
   }
-  .page { max-width: 1000px; margin: 0 auto; }
-  h1 {
-    font-size: 1.7rem; margin: 0 0 14px; color: #fff;
-    text-shadow: 0 2px 14px rgba(192,38,211,.7); letter-spacing: .5px;
-  }
+  @keyframes bgmove { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+  header { padding: 28px 20px 8px; color: #fff; animation: rise .7s var(--ease) both; }
+  h1 { font-size: 1.9rem; margin: 0; letter-spacing: -.5px; text-shadow: 0 4px 20px rgba(0,0,0,.25); }
+  header p { margin: 4px 0 0; opacity: .8; }
+
   .card {
-    background: rgba(255,255,255,.96); border-radius: 16px; padding: 16px;
-    margin-bottom: 14px; box-shadow: 0 10px 30px rgba(20,0,60,.45);
+    margin: 14px 0; width: 100%;
+    background: rgba(255,255,255,.88);
+    -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
+    box-shadow: 0 10px 40px rgba(46,16,101,.35);
+    animation: rise .7s var(--ease) both;
   }
-  .card h2 { margin: 0 0 10px; font-size: 1.1rem; color: #5b21b6; }
-  .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
-  .field { flex: 1 1 220px; min-width: 0; }
-  .field label { display: block; font-size: .9rem; margin-bottom: 4px; color: #4c1d95; font-weight: 600; }
+  .form-card { padding: 18px 20px; animation-delay: .08s; }
+  .form-card h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--ink); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: start; }
+  .field label { display: block; font-size: .85rem; font-weight: 600; color: #5b21b6; margin-bottom: 6px; }
   .field input {
-    width: 100%; padding: 11px 12px; font-size: 1rem;
-    border: 2px solid #ddd0f7; border-radius: 10px; background: #faf7ff; color: #2b1b4a;
+    width: 100%; padding: 13px 14px; font-size: 1rem; font-family: inherit;
+    border: 2px solid transparent; border-radius: 12px; background: #f1ebfd; color: #1f1535;
+    outline: none; transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s;
   }
-  .field input:focus { outline: none; border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139,92,246,.25); }
-  .field input.invalid { border-color: #d93025; background: #fff6f5; }
-  .field-error { color: #c5221f; font-size: .85rem; margin-top: 4px; min-height: 1.1em; }
-  .submit-wrap { flex: 0 0 auto; align-self: flex-start; padding-top: 22px; }
+  .field input:focus { background: #fff; border-color: var(--p2); box-shadow: 0 0 0 4px rgba(168,85,247,.22); }
+  .field.invalid input { border-color: #e11d48; background: #fff1f3; animation: shake .4s; }
+  .warn { min-height: 0; max-height: 0; overflow: hidden; opacity: 0; color: #e11d48; font-size: .85rem;
+          transition: max-height .3s var(--ease), opacity .3s, margin .3s; }
+  .field.invalid .warn { max-height: 40px; opacity: 1; margin-top: 6px; }
+  @keyframes shake { 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
+  .form-grid .btn-wrap { padding-top: 26px; }
+
   button {
-    padding: 10px 18px; font-size: 1rem; border: 0; border-radius: 10px;
-    background: linear-gradient(135deg, #7c3aed, #c026d3); color: #fff; cursor: pointer;
-    box-shadow: 0 4px 12px rgba(124,58,237,.45); transition: transform .12s;
+    padding: 13px 22px; font-size: 1rem; font-family: inherit; font-weight: 600;
+    border: 0; border-radius: 12px; color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, var(--p1), var(--p2));
+    box-shadow: 0 6px 18px rgba(124,58,237,.45);
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease), opacity .2s;
   }
-  button:active { transform: scale(.97); }
-  button:disabled { opacity: .6; }
-  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  #count { color: #5b21b6; font-size: .95rem; font-weight: 600; }
+  button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(124,58,237,.55); }
+  button:active { transform: scale(.94); }
+  button:disabled { opacity: .55; transform: none; cursor: default; }
+  .btn-ghost { background: #ede9fe; color: #5b21b6; box-shadow: none; }
+  .btn-ghost:hover { box-shadow: none; background: #ddd6fe; }
+  .btn-return { padding: 8px 14px; font-size: .9rem; background: linear-gradient(135deg,#10b981,#059669); box-shadow: 0 4px 12px rgba(16,185,129,.4); }
+
+  .toolbar { display: flex; gap: 10px; align-items: center; padding: 0 20px; flex-wrap: wrap; animation: rise .7s var(--ease) .15s both; }
+  #count { color: #fff; font-size: .95rem; font-weight: 500; }
+  .toolbar button { background: rgba(255,255,255,.2); box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
   #errorPanel {
-    display: none; margin-bottom: 14px; padding: 12px 14px;
+    display: none; margin: 12px 20px; padding: 12px 14px;
     background: #fdecea; border: 1px solid #f5a8a0; border-left: 6px solid #d93025;
-    border-radius: 10px; color: #7a1c14; white-space: pre-wrap; word-break: break-word;
+    border-radius: 12px; color: #7a1c14; white-space: pre-wrap; word-break: break-word;
+    animation: pop .4s var(--ease);
   }
   #errorPanel strong { display: block; margin-bottom: 4px; }
-  .table-wrap {
-    width: 100%; max-width: 100%; overflow-x: auto; margin-top: 12px;
-    background: #fff; border-radius: 12px; border: 1px solid #e9ddfb;
-    -webkit-overflow-scrolling: touch;
-  }
+
+  .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; animation-delay: .2s; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th, td {
-    padding: 10px 12px; text-align: left; border-bottom: 1px solid #efe6fc;
+    padding: 14px 14px; text-align: left; border-bottom: 1px solid rgba(124,58,237,.12);
     overflow-wrap: anywhere; word-break: break-word; vertical-align: middle;
   }
-  th { background: linear-gradient(135deg, #ede4ff, #f8e4fb); color: #4c1d95; font-size: .9rem; }
+  th { background: #ede9fe; color: #4c1d95; font-size: .9rem; position: sticky; top: 0; }
   th:nth-child(1), td:nth-child(1) { width: 7%; }
-  th:nth-child(2), td:nth-child(2) { width: 20%; }
+  th:nth-child(2), td:nth-child(2) { width: 22%; }
   th:nth-child(3), td:nth-child(3) { width: 18%; }
   th:nth-child(4), td:nth-child(4) { width: 15%; }
-  th:nth-child(5), td:nth-child(5) { width: 24%; }
+  th:nth-child(5), td:nth-child(5) { width: 22%; }
   th:nth-child(6), td:nth-child(6) { width: 16%; }
-  tbody tr:hover { background: #faf5ff; }
+  tbody tr { transition: background .2s; }
+  tbody tr.row-in { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+  tbody tr:hover { background: rgba(168,85,247,.08); }
   tr:last-child td { border-bottom: 0; }
-  .empty, .loading { text-align: center; color: #8b7aa8; padding: 24px; }
-  .badge {
-    display: inline-block; padding: 4px 12px; border-radius: 999px;
-    font-size: .85rem; font-weight: 700; white-space: nowrap;
+  .empty, .loading { text-align: center; color: #7b6a9a; padding: 28px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: .88rem; font-weight: 600; white-space: nowrap; }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .badge.borrowed { background: #fff1d6; color: #b45309; }
+  .badge.borrowed::before { animation: pulse 1.6s ease-in-out infinite; }
+  .badge.returned { background: #d1fae5; color: #047857; }
+  .badge.other { background: #e5e7eb; color: #4b5563; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(180,83,9,.5); } 50% { box-shadow: 0 0 0 6px rgba(180,83,9,0); } }
+
+  .overlay {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(30,10,60,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); z-index: 50;
   }
-  .badge.borrowed { background: #fff1d6; color: #9a5b00; border: 1px solid #f5c26b; }
-  .badge.returned { background: #d9f7e4; color: #14693a; border: 1px solid #7fd8a1; }
-  .badge.other { background: #ece8f5; color: #4b3f66; border: 1px solid #cfc5e6; }
-  .return-btn {
-    padding: 6px 12px; font-size: .85rem; border-radius: 8px;
-    background: linear-gradient(135deg, #16a34a, #0d9488); box-shadow: none;
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .dialog {
+    width: min(360px, 100%); padding: 22px; text-align: center; border-radius: 22px; background: rgba(255,255,255,.95);
+    box-shadow: 0 20px 60px rgba(0,0,0,.4); transform: scale(.85) translateY(20px); transition: transform .4s var(--ease);
   }
-  /* กล่องยืนยันการคืน */
-  #modal {
-    display: none; position: fixed; inset: 0; z-index: 10;
-    background: rgba(20,5,50,.65); align-items: center; justify-content: center; padding: 16px;
+  .overlay.show .dialog { transform: none; }
+  .dialog h3 { margin: 0 0 6px; color: var(--ink); }
+  .dialog p { margin: 0 0 18px; color: #52456b; overflow-wrap: anywhere; }
+  .dialog .actions { display: flex; gap: 10px; }
+  .dialog .actions button { flex: 1; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 800px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .btn-wrap { padding-top: 0; }
+    .form-grid button { width: 100%; }
+    th, td { padding: 10px 8px; font-size: .9rem; }
   }
-  #modal.open { display: flex; }
-  .modal-box {
-    background: #fff; border-radius: 16px; padding: 22px; max-width: 420px; width: 100%;
-    box-shadow: 0 20px 50px rgba(0,0,0,.5); border-top: 6px solid #a855f7;
-  }
-  .modal-box h3 { margin: 0 0 8px; color: #5b21b6; }
-  .modal-box p { margin: 0 0 16px; word-break: break-word; }
-  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
-  .btn-cancel { background: #ece8f5; color: #4b3f66; box-shadow: none; }
-  @media (max-width: 700px) {
-    body { padding: 10px; }
-    th, td { padding: 8px; font-size: .85rem; }
-  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<div class="page">
-  <h1>✨ รายการยืมทั้งหมด ✨</h1>
+  <header>
+    <h1>รายการยืมทั้งหมด</h1>
+    <p>ระบบยืม–คืนของ</p>
+  </header>
 
-  <!-- ใหม่: ฟอร์มเพิ่มรายการ -->
-  <form class="card" id="addForm" novalidate>
+  <!-- เพิ่มใหม่: ฟอร์มเพิ่มรายการยืม -->
+  <section class="card form-card">
     <h2>เพิ่มรายการยืมใหม่</h2>
-    <div class="form-row">
-      <div class="field">
-        <label for="itemInput">ของที่ยืม (item)</label>
-        <input id="itemInput" type="text" autocomplete="off">
-        <div class="field-error" id="itemError"></div>
+    <form id="borrowForm" novalidate>
+      <div class="form-grid">
+        <div class="field" id="itemField">
+          <label for="itemInput">ของที่ยืม (item)</label>
+          <input id="itemInput" type="text" autocomplete="off" placeholder="เช่น โน้ตบุ๊ก">
+          <div class="warn" id="itemWarn">กรุณากรอกชื่อของที่ยืม</div>
+        </div>
+        <div class="field" id="borrowerField">
+          <label for="borrowerInput">ผู้ยืม (borrower)</label>
+          <input id="borrowerInput" type="text" autocomplete="off" placeholder="เช่น สมชาย">
+          <div class="warn" id="borrowerWarn">กรุณากรอกชื่อผู้ยืม</div>
+        </div>
+        <div class="btn-wrap">
+          <button id="saveBtn" type="submit">บันทึก</button>
+        </div>
       </div>
-      <div class="field">
-        <label for="borrowerInput">ผู้ยืม (borrower)</label>
-        <input id="borrowerInput" type="text" autocomplete="off">
-        <div class="field-error" id="borrowerError"></div>
+    </form>
+  </section>
+
+  <div class="toolbar">
+    <button id="reloadBtn" type="button">โหลดใหม่</button>
+    <span id="count"></span>
+  </div>
+
+  <div id="errorPanel" role="alert" aria-live="assertive"></div>
+
+  <div class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>id</th>
+          <th>item</th>
+          <th>borrower</th>
+          <th>status</th>
+          <th>created_at</th>
+          <th>จัดการ</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr><td colspan="6" class="loading">กำลังโหลด...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- เพิ่มใหม่: กล่องยืนยันการคืน -->
+  <div class="overlay" id="confirmOverlay" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <h3>ยืนยันการคืน</h3>
+      <p id="confirmText"></p>
+      <div class="actions">
+        <button type="button" class="btn-ghost" id="cancelReturn">ยกเลิก</button>
+        <button type="button" class="btn-return" id="okReturn">ยืนยันคืน</button>
       </div>
-      <div class="submit-wrap">
-        <button id="saveBtn" type="submit">บันทึก</button>
-      </div>
-    </div>
-  </form>
-
-  <div class="card">
-    <div class="toolbar">
-      <button id="reloadBtn" type="button">โหลดใหม่</button>
-      <span id="count"></span>
-    </div>
-
-    <div id="errorPanel" role="alert" aria-live="assertive" style="margin-top:12px"></div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>id</th>
-            <th>item</th>
-            <th>borrower</th>
-            <th>status</th>
-            <th>created_at</th>
-            <th>การคืน</th>
-          </tr>
-        </thead>
-        <tbody id="tbody">
-          <tr><td colspan="6" class="loading">กำลังโหลด...</td></tr>
-        </tbody>
-      </table>
     </div>
   </div>
-</div>
-
-<!-- ใหม่: กล่องยืนยันการคืน -->
-<div id="modal" role="dialog" aria-modal="true">
-  <div class="modal-box">
-    <h3>ยืนยันการคืน</h3>
-    <p id="modalText"></p>
-    <div class="modal-actions">
-      <button type="button" class="btn-cancel" id="modalCancel">ยกเลิก</button>
-      <button type="button" id="modalOk">ยืนยันการคืน</button>
-    </div>
-  </div>
-</div>
 
 <script>
   const SUPABASE_URL = "https://losjgicmjrgaigpjwgdp.supabase.co";
@@ -210,11 +239,10 @@
     return isNaN(d) ? String(v) : d.toLocaleString("th-TH");
   }
 
-  // ใหม่: สร้างป้ายสีสถานะ
-  function statusBadge(status) {
+  function makeBadge(status) {
     const span = document.createElement("span");
-    const s = status == null ? "" : String(status);
-    span.className = "badge " + (s === STATUS_BORROWED ? "borrowed" : s === STATUS_RETURNED ? "returned" : "other");
+    const s = String(status == null ? "" : status);
+    span.className = "badge " + (s.includes("คืน") ? "returned" : s.includes("ยืม") ? "borrowed" : "other");
     span.textContent = s;
     return span;
   }
@@ -224,31 +252,31 @@
     countEl.textContent = "ทั้งหมด " + rows.length + " รายการ";
     if (!rows.length) { setMessageRow("ไม่มีข้อมูล", "empty"); return; }
     const frag = document.createDocumentFragment();
-    rows.forEach(r => {
+    rows.forEach((r, i) => {
       const tr = document.createElement("tr");
+      tr.className = "row-in";
+      tr.style.setProperty("--i", Math.min(i, 15));
       [r.id, r.item, r.borrower].forEach(v => {
         const td = document.createElement("td");
         td.textContent = v == null ? "" : v;
         tr.appendChild(td);
       });
-      const tdS = document.createElement("td");
-      tdS.appendChild(statusBadge(r.status));
-      tr.appendChild(tdS);
-      const tdD = document.createElement("td");
-      tdD.textContent = formatDate(r.created_at);
-      tr.appendChild(tdD);
-      const tdA = document.createElement("td");
-      if (r.status === STATUS_BORROWED) {
+      const tdStatus = document.createElement("td");
+      tdStatus.appendChild(makeBadge(r.status));
+      tr.appendChild(tdStatus);
+      const tdDate = document.createElement("td");
+      tdDate.textContent = formatDate(r.created_at);
+      tr.appendChild(tdDate);
+      const tdAct = document.createElement("td");
+      if (!String(r.status || "").includes("คืน")) {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "return-btn";
+        b.className = "btn-return";
         b.textContent = "คืนของ";
         b.addEventListener("click", () => askReturn(r));
-        tdA.appendChild(b);
-      } else {
-        tdA.textContent = "-";
+        tdAct.appendChild(b);
       }
-      tr.appendChild(tdA);
+      tr.appendChild(tdAct);
       frag.appendChild(tr);
     });
     tbody.appendChild(frag);
@@ -290,8 +318,8 @@
     }
   }
 
-  // ใหม่: ฟังก์ชันส่งคำขอเขียนข้อมูล พร้อมแสดง error แบบเดียวกับตอนโหลด
-  async function writeRequest(url, method, body) {
+  // ---------- ใหม่: ฟังก์ชันเขียนข้อมูล ----------
+  async function writeRequest(method, url, body) {
     const res = await fetch(url, {
       method,
       headers: {
@@ -311,76 +339,80 @@
     }
   }
 
-  // ใหม่: ฟอร์มเพิ่มรายการ
-  const addForm = document.getElementById("addForm");
+  // ---------- ใหม่: ฟอร์มเพิ่มรายการ ----------
+  const form = document.getElementById("borrowForm");
   const itemInput = document.getElementById("itemInput");
   const borrowerInput = document.getElementById("borrowerInput");
-  const itemError = document.getElementById("itemError");
-  const borrowerError = document.getElementById("borrowerError");
+  const itemField = document.getElementById("itemField");
+  const borrowerField = document.getElementById("borrowerField");
   const saveBtn = document.getElementById("saveBtn");
 
-  function validateField(input, errEl, msg) {
-    const ok = input.value.trim() !== "";
-    errEl.textContent = ok ? "" : msg;
-    input.classList.toggle("invalid", !ok);
-    return ok;
-  }
+  function setInvalid(field, bad) { field.classList.toggle("invalid", bad); }
+  itemInput.addEventListener("input", () => setInvalid(itemField, false));
+  borrowerInput.addEventListener("input", () => setInvalid(borrowerField, false));
 
-  itemInput.addEventListener("input", () => validateField(itemInput, itemError, "กรุณากรอกของที่ยืม"));
-  borrowerInput.addEventListener("input", () => validateField(borrowerInput, borrowerError, "กรุณากรอกชื่อผู้ยืม"));
-
-  addForm.addEventListener("submit", async e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
-    const okItem = validateField(itemInput, itemError, "กรุณากรอกของที่ยืม");
-    const okBor = validateField(borrowerInput, borrowerError, "กรุณากรอกชื่อผู้ยืม");
-    if (!okItem || !okBor) return;
-    saveBtn.disabled = true;
+    const item = itemInput.value.trim();
+    const borrower = borrowerInput.value.trim();
+    const badItem = !item, badBorrower = !borrower;
+    setInvalid(itemField, false); setInvalid(borrowerField, false);
+    void form.offsetWidth;
+    setInvalid(itemField, badItem);
+    setInvalid(borrowerField, badBorrower);
+    if (badItem) { itemInput.focus(); return; }
+    if (badBorrower) { borrowerInput.focus(); return; }
+
     clearError();
+    saveBtn.disabled = true;
+    saveBtn.textContent = "กำลังบันทึก...";
     try {
-      await writeRequest(TABLE_URL, "POST", {
-        item: itemInput.value.trim(),
-        borrower: borrowerInput.value.trim(),
-        status: STATUS_BORROWED
-      });
-      addForm.reset();
+      await writeRequest("POST", TABLE_URL, { item, borrower, status: STATUS_BORROWED });
+      form.reset();
       await load();
     } catch (err) {
       showError("บันทึกไม่สำเร็จ", err.message || String(err));
     } finally {
       saveBtn.disabled = false;
+      saveBtn.textContent = "บันทึก";
     }
   });
 
-  // ใหม่: ยืนยันการคืน
-  const modal = document.getElementById("modal");
-  const modalText = document.getElementById("modalText");
-  const modalOk = document.getElementById("modalOk");
-  const modalCancel = document.getElementById("modalCancel");
-  let pendingReturn = null;
+  // ---------- ใหม่: ยืนยันการคืน ----------
+  const overlay = document.getElementById("confirmOverlay");
+  const confirmText = document.getElementById("confirmText");
+  const okReturn = document.getElementById("okReturn");
+  const cancelReturn = document.getElementById("cancelReturn");
+  let pendingRow = null;
 
   function askReturn(row) {
-    pendingReturn = row;
-    modalText.textContent = "ยืนยันว่า \"" + row.borrower + "\" คืน \"" + row.item + "\" แล้วใช่หรือไม่?";
-    modal.classList.add("open");
+    pendingRow = row;
+    confirmText.textContent = "ยืนยันว่า " + (row.borrower || "-") + " คืน \"" + (row.item || "-") + "\" แล้ว?";
+    overlay.classList.add("show");
+    overlay.setAttribute("aria-hidden", "false");
   }
-  function closeModal() { modal.classList.remove("open"); pendingReturn = null; }
+  function closeConfirm() {
+    overlay.classList.remove("show");
+    overlay.setAttribute("aria-hidden", "true");
+    pendingRow = null;
+  }
+  cancelReturn.addEventListener("click", closeConfirm);
+  overlay.addEventListener("click", e => { if (e.target === overlay) closeConfirm(); });
 
-  modalCancel.addEventListener("click", closeModal);
-  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
-  modalOk.addEventListener("click", async () => {
-    const row = pendingReturn;
-    if (!row) return;
-    modalOk.disabled = true;
+  okReturn.addEventListener("click", async () => {
+    if (!pendingRow) return;
+    const id = pendingRow.id;
+    okReturn.disabled = true;
     clearError();
     try {
-      await writeRequest(TABLE_URL + "?id=eq." + encodeURIComponent(row.id), "PATCH", { status: STATUS_RETURNED });
-      closeModal();
+      await writeRequest("PATCH", TABLE_URL + "?id=eq." + encodeURIComponent(id), { status: STATUS_RETURNED });
+      closeConfirm();
       await load();
     } catch (err) {
-      closeModal();
+      closeConfirm();
       showError("บันทึกการคืนไม่สำเร็จ", err.message || String(err));
     } finally {
-      modalOk.disabled = false;
+      okReturn.disabled = false;
     }
   });
 
